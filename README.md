@@ -22,10 +22,33 @@ Ce script Bash automatisé effectue des sauvegardes complètes et incrémentales
 - **S3_FOLDER** : Dossier dans le bucket S3
 
 ## Création du fichier `.secret.cnf`
-Pour sécuriser les identifiants de connexion MySQL, créez un fichier `.secret.cnf` dans le répertoire du script avec le contenu suivant :
+Les identifiants MySQL sont lus depuis un fichier `.secret.cnf` placé dans le répertoire d'exécution du script. Ce fichier est ignoré par Git (`.gitignore`) : il ne doit jamais être versionné.
+
+```bash
+cp .secret.cnf.example .secret.cnf
+chmod 600 .secret.cnf    # lisible uniquement par son propriétaire
+# puis renseignez user, password et host
+```
+
+Contenu attendu :
 
 ```ini
 [client]
 user=VOTRE_UTILISATEUR
 password=VOTRE_MOT_DE_PASSE
 host=VOTRE_HOTE
+```
+
+## Utilisation
+
+```bash
+sudo ./db-backup-s3.sh
+```
+
+Le script fait une sauvegarde **complète** ou **incrémentale** selon le jour de la semaine, envoie chaque fichier vers `S3_BUCKET/S3_FOLDER` avec `aws s3 cp`, puis supprime les sauvegardes locales plus anciennes que `BACKUP_EXPIRATION_DAYS`.
+
+Exemple de planification quotidienne avec cron (2 h du matin) :
+
+```cron
+0 2 * * * cd /opt/db-backup-s3 && ./db-backup-s3.sh >> /var/log/db-backup-s3.log 2>&1
+```
