@@ -1,0 +1,2 @@
+# Identifiants MySQL locaux : ne jamais versionner
+.secret.cnf
